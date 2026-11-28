@@ -1,0 +1,25 @@
+@page
+@functions {
+    public List<(string Title, string Genre, string Year)> MovieList = new();
+
+    public void OnGet()
+    {
+        using var db = new SqliteConnection("Data Source=movies.db");
+        db.Open();
+        var cmd = db.CreateCommand();
+        cmd.CommandText = "CREATE TABLE IF NOT EXISTS Movies (Title TEXT NOT NULL, Genre TEXT NOT NULL, Year TEXT NOT NULL)";
+        cmd.ExecuteNonQuery();
+        cmd.CommandText = "SELECT Title, Genre, Year FROM Movies";
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) MovieList.Add((r.GetString(0), r.GetString(1), r.GetString(2)));
+    }
+}
+<h1>Movies</h1>
+<table border="1" cellpadding="6">
+    <tr><th>Title</th><th>Genre</th><th>Year</th></tr>
+    @foreach (var m in MovieList)
+    {
+        <tr><td>@m.Title</td><td>@m.Genre</td><td>@m.Year</td></tr>
+    }
+</table>
+<p><a href="/AddMovie">Add a movie</a></p>

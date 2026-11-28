@@ -1,0 +1,42 @@
+@page
+@functions {
+    [BindProperty] public string Title { get; set; } = "";
+    [BindProperty] public string Genre { get; set; } = "";
+    [BindProperty] public string Year { get; set; } = "";
+
+    public IActionResult OnPost()
+    {
+        if (string.IsNullOrWhiteSpace(Title)) ModelState.AddModelError("Title", "You must enter a title");
+        if (string.IsNullOrWhiteSpace(Genre)) ModelState.AddModelError("Genre", "Genre is required");
+        if (string.IsNullOrWhiteSpace(Year)) ModelState.AddModelError("Year", "You haven't entered a year");
+        if (!ModelState.IsValid) return Page();
+
+        using var db = new SqliteConnection("Data Source=movies.db");
+        db.Open();
+        var cmd = db.CreateCommand();
+        cmd.CommandText = "CREATE TABLE IF NOT EXISTS Movies (Title TEXT NOT NULL, Genre TEXT NOT NULL, Year TEXT NOT NULL)";
+        cmd.ExecuteNonQuery();
+        cmd.CommandText = "INSERT INTO Movies (Title, Genre, Year) VALUES (@t, @g, @y)";
+        cmd.Parameters.AddWithValue("@t", Title);
+        cmd.Parameters.AddWithValue("@g", Genre);
+        cmd.Parameters.AddWithValue("@y", Year);
+        cmd.ExecuteNonQuery();
+        return Redirect("/Movies");
+    }
+}
+<style>
+    .field-validation-error { font-weight:bold; color:red; background-color:yellow; }
+    .validation-summary-errors { border:2px dashed red; color:red; background-color:yellow; font-weight:bold; margin:12px; }
+</style>
+
+<h1>Add a Movie</h1>
+<div asp-validation-summary="All"></div>
+<form method="post">
+    <fieldset>
+        <legend>Movie Information</legend>
+        <p><label>Title:</label> <input asp-for="Title" /> <span asp-validation-for="Title"></span></p>
+        <p><label>Genre:</label> <input asp-for="Genre" /> <span asp-validation-for="Genre"></span></p>
+        <p><label>Year:</label> <input asp-for="Year" /> <span asp-validation-for="Year"></span></p>
+        <p><input type="submit" value="Add Movie" /></p>
+    </fieldset>
+</form>
